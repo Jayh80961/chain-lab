@@ -1,0 +1,746 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive, step-by-step introduction to how technology works: blockchains, cryptography, the Internet, and AI.">
+  <title>Chain Lab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#070a12">
+  <script>
+    // Apply saved display settings before the page draws, so nothing flashes
+    // (light mode starting dark, or text jumping to a bigger size).
+    try {
+      const root = document.documentElement;
+      // A guest session keeps its settings in this tab's sessionStorage (see js/storage.js).
+      const store = sessionStorage.getItem("chain-lab-guest") === "1" ? sessionStorage : localStorage;
+      if (store.getItem("chain-lab-theme") === "light") root.dataset.theme = "light";
+      const palette = JSON.parse(store.getItem("chain-lab-palette"));
+      if (typeof palette === "string" && palette !== "classic") root.dataset.palette = palette;
+      const textSize = JSON.parse(store.getItem("chain-lab-text-size"));
+      if (textSize === "large" || textSize === "extra") root.dataset.textSize = textSize;
+      if (JSON.parse(store.getItem("chain-lab-reduce-motion")) === true) root.classList.add("reduce-motion");
+    } catch {
+      // Storage can be blocked; the page just starts with the default look.
+    }
+  </script>
+  <script type="module" crossorigin src="./assets/index-4SJUtApH.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DXxDD_RK.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Chain Lab home">Chain<span>Lab</span></a>
+    <div class="progress" id="course-progress" role="progressbar" aria-label="Course progress" aria-valuemin="0"><div id="progress-bar"></div></div>
+    <span id="progress-label"></span>
+    <button class="xp-pill" id="xp-pill"><span data-level></span><span data-streak></span><span class="pill-meter" aria-hidden="true"><div></div></span></button>
+    <button class="coin-pill" id="coin-pill" title="Coins and shop"><span aria-hidden="true">🪙</span><span data-coins>0</span></button>
+    <button class="btn icon-button" id="search-button" title="Search (/ or Ctrl+K)"><span aria-hidden="true">🔍</span><span class="button-word"> Search</span></button>
+    <button class="btn icon-button" id="settings-button" title="Settings"><span aria-hidden="true">⚙️</span><span class="button-word"> Settings</span></button>
+    <button class="btn play-button" id="play-button" title="Play this topic's game"><span aria-hidden="true">🎮</span><span class="button-word"> Play</span></button>
+  </header>
+
+  <div class="layout">
+    <nav class="section-rail" id="section-rail" aria-label="Topics"></nav>
+    <nav class="sidebar" aria-label="Lessons and games">
+      <div class="sidebar-inner">
+        <p class="sidebar-title" id="sidebar-title"></p>
+        <p class="nav-heading">Lessons</p>
+        <ol id="lesson-list"></ol>
+        <p class="nav-heading arcade-heading">Arcade</p>
+        <ul id="arcade-list"></ul>
+      </div>
+    </nav>
+
+    <main>
+      <aside class="lesson-checklist" id="lesson-checklist" aria-label="In this lesson" hidden></aside>
+      <aside class="before-you-start" id="before-you-start" aria-label="Before you start" hidden></aside>
+      <div class="page home" id="home" data-title="Home" hidden></div>
+      <div class="page" id="daily" data-title="Daily challenge" hidden></div>
+      <div class="page" id="story" data-title="Mystery stories" hidden></div>
+      <div class="page" id="review" data-title="Review" hidden></div>
+      <div class="page" id="flashcards" data-title="Flashcards" hidden></div>
+      <div class="page" id="mistakes" data-title="Missed questions" hidden></div>
+      <div class="page" id="certificate" data-title="Certificate" hidden></div>
+      <div class="page" id="progress" data-title="Your progress" hidden></div>
+      <div class="page" id="techle" data-title="Techle" hidden></div>
+      <div class="page" id="map" data-title="Concept map" hidden></div>
+      <div class="page" id="timeline" data-title="Timeline" hidden></div>
+      <div class="page" id="notebook" data-title="Notebook" hidden></div>
+      <div class="page" id="toolbox" data-title="Toolbox" hidden></div>
+      <div class="page" id="arcade" data-title="Arcade" hidden></div>
+      <div class="page" id="event" data-title="Weekly event" hidden></div>
+      <div class="page" id="wallet" data-title="Wallet" hidden></div>
+      <div class="page" id="shop" data-title="Shop" hidden></div>
+      <div class="page" id="settings" data-title="Settings" hidden></div>
+      <div class="page" id="help" data-title="Help & feedback" hidden></div>
+
+      <!-- ============================================================ Blockchain -->
+      <div class="topic" data-id="blockchain" data-title="Blockchain" data-icon="⛓️" data-summary="How strangers keep one shared record that nobody can secretly change." hidden>
+      <!-- ============================================================ 1 -->
+      <section class="lesson" id="what-is-it" data-title="What is a blockchain?">
+        <p class="eyebrow">Lesson 1 · The big idea</p>
+        <h1>A notebook that <em>everyone</em> keeps</h1>
+        <p class="lead">A <button class="term" data-term="blockchain">blockchain</button> is a shared record that many people hold copies of. You can add new pages, but you can't secretly tear out or rewrite old ones.</p>
+
+        <div class="mini-chain" aria-hidden="true">
+          <div class="mini-block">Block 1</div><div class="link"></div>
+          <div class="mini-block">Block 2</div><div class="link"></div>
+          <div class="mini-block">Block 3</div><div class="link"></div>
+          <div class="mini-block">Next…</div>
+        </div>
+
+        <p>Picture a class notebook where everyone writes down who owes whom. Instead of one person keeping it, every student has an identical copy. Each new page includes a fingerprint of the page before it, so the pages are chained together. That's a blockchain: a <button class="term" data-term="ledger">ledger</button> made of <button class="term" data-term="block">blocks</button>.</p>
+
+        <div class="cards">
+          <div class="card"><div class="icon">🌐</div><h3>Shared</h3><p>Many computers hold the same copy. No single owner.</p></div>
+          <div class="card"><div class="icon">➕</div><h3>Append-only</h3><p>New blocks are added to the end. Old ones stay put.</p></div>
+          <div class="card"><div class="icon">🔍</div><h3>Tamper-evident</h3><p>Changing old data breaks the chain in a way everyone can see.</p></div>
+        </div>
+
+        <p>Throughout these lessons, <button class="term" data-term="hash">underlined words</button> are key terms. Tap one any time to see what it means. Each lesson ends with something to try.</p>
+      </section>
+
+      <!-- ============================================================ 2 -->
+      <section class="lesson" id="why" data-title="Why it matters" hidden>
+        <p class="eyebrow">Lesson 2 · The problem it solves</p>
+        <h1>Trust without a <em>middleman</em></h1>
+        <p class="lead">Today, when you pay someone online, a bank keeps the official record. You trust the bank to keep it honest. A blockchain lets strangers agree on a record without trusting any single keeper.</p>
+        <p>If only one party holds the ledger, whoever controls it can change it, by mistake, by being hacked, or on purpose. If many independent people hold copies, one changed copy stands out against all the others. This idea is called <button class="term" data-term="decentralization">decentralization</button>.</p>
+
+        <div class="activity">
+          <h2 class="activity-title">Try it: cook the books</h2>
+          <p>Secretly change Alice's balance on both sides, and see which change gets caught.</p>
+          <div data-widget="trust-demo"></div>
+        </div>
+
+        <p>Of course, a cheater could change their copy and claim <em>theirs</em> is the right one. The next lessons show the tools that stop that: hashes, blocks, mining, and voting.</p>
+      </section>
+
+      <!-- ============================================================ 3 -->
+      <section class="lesson" id="hashing" data-title="Hashing" hidden>
+        <p class="eyebrow">Lesson 3 · The fingerprint</p>
+        <h1>Every piece of data has a <em>fingerprint</em></h1>
+        <p class="lead">A <button class="term" data-term="hash">hash</button> function turns any data, a word or a whole book, into a short code of fixed length. Blockchains use one called <button class="term" data-term="sha256">SHA-256</button>.</p>
+        <ul>
+          <li><strong>Same input, same hash.</strong> Anyone can recompute it and check.</li>
+          <li><strong>Tiny change, totally different hash.</strong> This is the <button class="term" data-term="avalanche">avalanche effect</button>.</li>
+          <li><strong>One-way.</strong> You can't work backward from a hash to the data.</li>
+        </ul>
+
+        <div class="activity">
+          <h2 class="activity-title">Try it: change one letter</h2>
+          <p>Edit the text. Characters of the hash that changed light up yellow.</p>
+          <div data-widget="hash-lab"></div>
+        </div>
+
+        <p>Because a hash changes completely when the data changes, it works like a seal: if the fingerprint still matches, the data hasn't been touched.</p>
+        <aside class="connects" aria-label="Related lessons in other topics">
+          <p class="connects-label">🔗 Connects to</p>
+          <a class="connection" href="#crypto-everyday"><strong>Cryptography · Crypto in your life</strong><span>Websites use the same kind of hash to store your password without keeping the password itself.</span></a>
+        </aside>
+      </section>
+
+      <!-- ============================================================ 4 -->
+      <section class="lesson" id="block" data-title="Anatomy of a block" hidden>
+        <p class="eyebrow">Lesson 4 · Inside a block</p>
+        <h1>What's <em>inside</em> a block?</h1>
+        <p class="lead">A <button class="term" data-term="block">block</button> is a bundle of <button class="term" data-term="transaction">transactions</button> plus a few extra fields that tie it into the chain.</p>
+
+        <div class="activity">
+          <h2 class="activity-title">Try it: take a block apart</h2>
+          <p>Select each part of the block to learn what it does.</p>
+          <div data-widget="block-anatomy"></div>
+        </div>
+
+        <p>The key field is the <button class="term" data-term="previousHash">previous hash</button>. Because each block contains the fingerprint of the one before, the blocks form a chain all the way back to the first one.</p>
+      </section>
+
+      <!-- ============================================================ 5 -->
+      <section class="lesson" id="mining" data-title="Mining" hidden>
+        <p class="eyebrow">Lesson 5 · Proof of work</p>
+        <h1>Mining is a <em>guessing game</em></h1>
+        <p class="lead">To add a block, a computer must find a <button class="term" data-term="nonce">nonce</button> that makes the block's hash start with a certain number of zeros. That target is the <button class="term" data-term="difficulty">difficulty</button>.</p>
+        <p>There's no shortcut: the only way is to try 0, 1, 2, 3… and hash each time. This is <button class="term" data-term="mining">mining</button>. A valid hash is <button class="term" data-term="proofOfWork">proof of work</button>: it's slow to find but takes one quick hash for anyone to check.</p>
+
+        <div class="activity">
+          <h2 class="activity-title">Try it: mine a block</h2>
+          <p>Press Mine and watch the nonce climb. Then raise the difficulty and mine again.</p>
+          <div data-widget="miner"></div>
+        </div>
+
+        <p>Bitcoin's real difficulty needs about 19 leading zeros, so the whole network makes trillions upon trillions of guesses for each block, which takes about ten minutes.</p>
+
+        <div class="activity">
+          <h2 class="activity-title">Live: the real Bitcoin network</h2>
+          <p>These are the newest blocks on the real Bitcoin blockchain, fetched just now. Count the zeros at the start of each hash: that's the proof of work.</p>
+          <div data-widget="live-bitcoin"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================ 6 -->
+      <section class="lesson" id="chain" data-title="The chain" hidden>
+        <p class="eyebrow">Lesson 6 · Putting it together</p>
+        <h1>Why you can't <em>rewrite history</em></h1>
+        <p class="lead">Each block stores the hash of the block before it. Change anything in an old block and its hash changes, which breaks every link after it.</p>
+
+        <div class="activity">
+          <h2 class="activity-title">Try it: tamper with the chain</h2>
+          <p>Edit block 2's data and watch the chain break. Then try to repair it with Mine. How many blocks do you have to re-mine?</p>
+          <div data-widget="chain-lab"></div>
+        </div>
+
+        <p>To fake an old block, you'd have to re-mine it and every block after it. Meanwhile, honest miners keep adding new blocks. That's why old blocks are treated as permanent, a property called <button class="term" data-term="immutability">immutability</button>. The first block has no block before it, so it's special: the <button class="term" data-term="genesis">genesis block</button>.</p>
+      </section>
+
+      <!-- ============================================================ 7 -->
+      <section class="lesson" id="network" data-title="The network" hidden>
+        <p class="eyebrow">Lesson 7 · Many copies</p>
+        <h1>The majority <em>decides</em></h1>
+        <p class="lead">A blockchain isn't stored in one place. Thousands of computers, called <button class="term" data-term="node">nodes</button>, each keep a full copy and check every new block.</p>
+        <p>When copies disagree, the nodes follow shared rules to agree on one version. That's <button class="term" data-term="consensus">consensus</button>. In Bitcoin, nodes follow the chain with the most proof of work behind it, which is normally the one most of the network is building on.</p>
+
+        <div class="activity">
+          <h2 class="activity-title">Try it: be the cheater</h2>
+          <p>Change a transaction on one node. Its fingerprint changes and it gets outvoted. Then change the same thing on a second node and see what happens.</p>
+          <div data-widget="network"></div>
+        </div>
+
+        <p>To win, a cheater would need more computing power than everyone else combined. That's called a <button class="term" data-term="attack51">51% attack</button>, and on a large network it's extremely expensive. (To keep this demo simple, it compares chains by fingerprint and skips mining.)</p>
+        <aside class="connects" aria-label="Related lessons in other topics">
+          <p class="connects-label">🔗 Connects to</p>
+          <a class="connection" href="#net-packets"><strong>Internet · Packets</strong><span>Nodes share new blocks over the Internet, split into packets like any other message.</span></a>
+        </aside>
+      </section>
+
+      <!-- ============================================================ 8 -->
+      <section class="lesson" id="uses" data-title="Real-world uses" hidden>
+        <p class="eyebrow">Lesson 8 · Out in the world</p>
+        <h1>Where blockchains are <em>used</em></h1>
+        <p class="lead">The first blockchain powered Bitcoin in 2009. Since then, people have used the idea anywhere strangers need a shared record that no one can quietly change.</p>
+
+        <div class="cards">
+          <div class="card"><div class="icon">🪙</div><h3>Cryptocurrency</h3><p>Bitcoin and other <button class="term" data-term="cryptocurrency">cryptocurrencies</button> let people send value without a bank keeping the ledger.</p></div>
+          <div class="card"><div class="icon">📜</div><h3>Smart contracts</h3><p>Ethereum (2015) runs <button class="term" data-term="smartContract">smart contracts</button>: programs that pay out automatically when conditions are met.</p></div>
+          <div class="card"><div class="icon">📦</div><h3>Supply chains</h3><p>Companies record each step of a product's journey, so food or parts can be traced from source to shelf.</p></div>
+          <div class="card"><div class="icon">🖼️</div><h3>Digital ownership</h3><p>Tokens record who owns a digital item, such as a ticket, in-game item, or artwork.</p></div>
+        </div>
+
+        <h2>The limits</h2>
+        <p>Blockchains are a tool with real trade-offs, not a fix for everything.</p>
+        <div class="cards">
+          <div class="card limit"><div class="icon">⚡</div><h3>Energy</h3><p>Proof-of-work mining burns lots of electricity. Ethereum switched to <button class="term" data-term="proofOfStake">proof of stake</button> in 2022 and cut its energy use by over 99%.</p></div>
+          <div class="card limit"><div class="icon">🐢</div><h3>Speed</h3><p>Bitcoin handles only a handful of transactions per second; card networks handle thousands.</p></div>
+          <div class="card limit"><div class="icon">🔒</div><h3>No undo</h3><p>Immutability cuts both ways: a mistaken payment or a lost key usually can't be reversed.</p></div>
+          <div class="card limit"><div class="icon">🤔</div><h3>Often unnecessary</h3><p>If everyone already trusts one organization, an ordinary database is faster and cheaper.</p></div>
+        </div>
+        <p>A good question to ask about any blockchain project: <strong>who would we otherwise have to trust, and is removing them worth the cost?</strong></p>
+        <aside class="connects" aria-label="Related lessons in other topics">
+          <p class="connects-label">🔗 Connects to</p>
+          <a class="connection" href="#crypto-signatures"><strong>Cryptography · Digital signatures</strong><span>How a wallet proves a payment really came from you.</span></a>
+          <a class="connection" href="#ai-everyday"><strong>AI · AI in your life</strong><span>Big AI models raise the same energy question as proof-of-work mining.</span></a>
+        </aside>
+      </section>
+
+      <!-- ============================================================ 9 -->
+      <section class="lesson" id="build-chain" data-title="Build a blockchain" hidden>
+        <p class="eyebrow">Lesson 9 · Build it yourself</p>
+        <h1>Build a blockchain from <em>nothing</em></h1>
+        <p class="lead">You've met every piece: <button class="term" data-term="hash">hashes</button>, <button class="term" data-term="block">blocks</button>, the <button class="term" data-term="nonce">nonce</button>, and <button class="term" data-term="difficulty">difficulty</button>. Now put them together. Start from an empty chain and build your own, one block at a time.</p>
+
+        <div class="activity">
+          <h2 class="activity-title">Build it: your own chain</h2>
+          <p>Type what goes in each block, pick a difficulty, and mine it. Then work through the goals.</p>
+          <div data-widget="chain-builder"></div>
+        </div>
+
+        <p>Watch the guess counts as you raise the difficulty: every extra zero makes a valid hash about 16 times rarer. And when you edited an old block, nothing stopped you. The chain just showed, to anyone who checked, exactly where history had been changed.</p>
+        <p>Bitcoin is this same chain with about 19 zeros of difficulty and thousands of <button class="term" data-term="node">nodes</button> each keeping a copy, so a rewrite would have to out-mine all of them.</p>
+        <aside class="connects" aria-label="Related lessons in other topics">
+          <p class="connects-label">🔗 Connects to</p>
+          <a class="connection" href="#build-network"><strong>Internet · Build a network</strong><span>Nodes pass every new block to each other across a network like the one you can build there.</span></a>
+        </aside>
+      </section>
+
+      <!-- ============================================================ 10 -->
+      <section class="lesson" id="glossary" data-title="Glossary" hidden>
+        <p class="eyebrow">Lesson 10 · Reference</p>
+        <h1>Every term in <em>one place</em></h1>
+        <p class="lead">All the vocabulary from these lessons. Search for any word.</p>
+        <div data-widget="glossary"></div>
+      </section>
+
+      <!-- ============================================================ 11 -->
+      <section class="lesson" id="quiz" data-title="Quiz" hidden>
+        <p class="eyebrow">Lesson 11 · Check yourself</p>
+        <h1>How much do you <em>remember?</em></h1>
+        <p class="lead">Six quick questions at a time, new ones each round. Each answer explains why.</p>
+        <div data-widget="quiz"></div>
+      </section>
+
+      <!-- ============================================================ Arcade -->
+      <section class="lesson" id="mining-empire" data-title="Mining Empire" data-arcade hidden>
+        <p class="eyebrow">Arcade · Endless proof of work</p>
+        <h1>Mining <em>Empire</em></h1>
+        <p class="lead">Grow from one laptop to a city of miners. Every dot is a real SHA-256 guess, and your empire keeps earning while you read the lessons.</p>
+        <div data-widget="mining-empire"></div>
+      </section>
+
+      </div>
+
+      <!-- ============================================================ Cryptography -->
+      <div class="topic" data-id="cryptography" data-title="Cryptography" data-icon="🔐" data-summary="How math keeps messages secret and proves who sent them." hidden>
+        <section class="lesson" id="crypto-intro" data-title="Secret messages" hidden>
+          <p class="eyebrow">Cryptography · Lesson 1</p>
+          <h1>The art of <em>secret messages</em></h1>
+          <p class="lead"><button class="term" data-term="cryptography">Cryptography</button> uses math to keep messages secret and to prove they're genuine. It protects your passwords, your messages, and every blockchain wallet.</p>
+          <p>The idea is old. Over 2,000 years ago, Julius Caesar reportedly hid his letters by shifting every letter three places down the alphabet: A became D, B became E. That method is called a <button class="term" data-term="caesarCipher">Caesar cipher</button>.</p>
+          <div class="cards">
+            <div class="card"><div class="icon">📝</div><h3>Plaintext</h3><p>The readable message: <button class="term" data-term="plaintext">plaintext</button>.</p></div>
+            <div class="card"><div class="icon">🔑</div><h3>Key</h3><p>The secret setting, like "shift by 3". The <button class="term" data-term="cryptoKey">key</button> is what must stay hidden.</p></div>
+            <div class="card"><div class="icon">🔒</div><h3>Ciphertext</h3><p>The scrambled result: <button class="term" data-term="ciphertext">ciphertext</button>. Useless without the key.</p></div>
+          </div>
+          <div class="activity">
+            <h2 class="activity-title">Try it: encrypt a message</h2>
+            <p>Type a message and choose a shift. The strip shows where each letter goes. Then decrypt it back.</p>
+            <div data-widget="caesar-wheel"></div>
+          </div>
+          <p>Turning plaintext into ciphertext is <button class="term" data-term="encryption">encryption</button>; turning it back is <button class="term" data-term="decryption">decryption</button>. A rule for doing both is a <button class="term" data-term="cipher">cipher</button>.</p>
+        </section>
+
+        <section class="lesson" id="crypto-breaking" data-title="Breaking codes" hidden>
+          <p class="eyebrow">Cryptography · Lesson 2</p>
+          <h1>How code-breakers <em>win</em></h1>
+          <p class="lead">A Caesar cipher has only 25 possible keys. An attacker can simply try them all. That's a <button class="term" data-term="bruteForce">brute-force attack</button>.</p>
+          <p>There's a smarter trick, too. In English, E, T, and A are the most common letters. A shift moves every letter the same way, so the most common letter in the ciphertext probably stands for E. This is <button class="term" data-term="frequencyAnalysis">frequency analysis</button>, first described by the scholar al-Kindi in the 9th century.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: crack an intercepted message</h2>
+            <p>This message was encrypted with an unknown shift. Slide until the bars match normal English, or use brute force.</p>
+            <div data-widget="code-breaker"></div>
+          </div>
+          <p>The lesson for modern cryptography: a good cipher must hide patterns, and it must have so many keys that trying them all is hopeless.</p>
+          <aside class="connects" aria-label="Related lessons in other topics">
+            <p class="connects-label">🔗 Connects to</p>
+            <a class="connection" href="#ai-intro"><strong>AI · Machines that learn</strong><span>Frequency analysis finds patterns in data, the same idea machine learning is built on.</span></a>
+          </aside>
+        </section>
+
+        <section class="lesson" id="crypto-keys" data-title="Keys and modern encryption" hidden>
+          <p class="eyebrow">Cryptography · Lesson 3</p>
+          <h1>Why long keys are <em>unbreakable</em></h1>
+          <p class="lead">Modern ciphers like <button class="term" data-term="aes">AES</button> scramble data so thoroughly that frequency analysis finds nothing. The only attack left is brute force, so security comes down to <button class="term" data-term="keyLength">key length</button>.</p>
+          <p>Keys are measured in bits. Every extra bit doubles the number of possible keys: 10 bits gives about a thousand keys, 20 bits about a million. AES uses 128 or 256 bits.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: race a brute-force attack</h2>
+            <p>Change the key length and the attacker's speed. When does cracking stop being possible?</p>
+            <div data-widget="key-length"></div>
+          </div>
+          <p>AES is <button class="term" data-term="symmetric">symmetric encryption</button>: the same key locks and unlocks. That raises a big question: how do two people who have never met agree on a key, without anyone else learning it?</p>
+        </section>
+
+        <section class="lesson" id="crypto-public-key" data-title="Public-key cryptography" hidden>
+          <p class="eyebrow">Cryptography · Lesson 4</p>
+          <h1>Sharing secrets <em>in public</em></h1>
+          <p class="lead">In 1976, Whitfield Diffie and Martin Hellman published a way for two strangers to agree on a secret key while everyone listens. It's called <button class="term" data-term="keyExchange">key exchange</button>.</p>
+          <p>The trick relies on math that is easy to do but hard to undo. A popular way to picture it is mixing paint: mixing colors is easy, but separating a mixed color back into its ingredients is very hard.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: agree on a secret color</h2>
+            <p>Pick secret colors for Alice and Bob, then mix and swap. Eve, the eavesdropper, sees everything sent over the public channel.</p>
+            <div data-widget="key-exchange"></div>
+          </div>
+          <p>This idea grew into <button class="term" data-term="publicKeyCrypto">public-key cryptography</button>. Everyone gets a key pair: a <button class="term" data-term="publicKey">public key</button> to share with the world, and a <button class="term" data-term="privateKey">private key</button> to keep secret. Anyone can lock a message with your public key, but only your private key opens it.</p>
+          <aside class="connects" aria-label="Related lessons in other topics">
+            <p class="connects-label">🔗 Connects to</p>
+            <a class="connection" href="#net-web"><strong>Internet · The web</strong><span>Every HTTPS visit starts with a key exchange like this one.</span></a>
+          </aside>
+        </section>
+
+        <section class="lesson" id="crypto-signatures" data-title="Digital signatures" hidden>
+          <p class="eyebrow">Cryptography · Lesson 5</p>
+          <h1>Proving it was <em>really you</em></h1>
+          <p class="lead">Key pairs work in reverse, too. Signing a message with your private key creates a <button class="term" data-term="digitalSignature">digital signature</button> that anyone can check with your public key.</p>
+          <p>A valid signature proves two things: the owner of the private key signed it, and not a single character has changed since. This is exactly how a blockchain knows a payment is really yours: your wallet signs each transaction with your private key.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: sign, tamper, and forge</h2>
+            <p>These are real cryptographic keys made in your browser. Sign the message, then change it, or try forging Alice's signature as Eve.</p>
+            <div data-widget="signatures"></div>
+          </div>
+          <p>Notice what Eve can't do: without Alice's private key, there is no way to make a signature that Alice's public key accepts. That's why "not your keys, not your coins" is a saying in crypto: whoever holds the private key controls the wallet.</p>
+          <aside class="connects" aria-label="Related lessons in other topics">
+            <p class="connects-label">🔗 Connects to</p>
+            <a class="connection" href="#block"><strong>Blockchain · Anatomy of a block</strong><span>The signed transactions packed inside every block.</span></a>
+          </aside>
+        </section>
+
+        <section class="lesson" id="crypto-everyday" data-title="Crypto in your life" hidden>
+          <p class="eyebrow">Cryptography · Lesson 6</p>
+          <h1>You use cryptography <em>every day</em></h1>
+          <p class="lead">You've probably used cryptography dozens of times today without noticing.</p>
+          <div class="cards">
+            <div class="card"><div class="icon">🔒</div><h3>The web</h3><p>The padlock means <button class="term" data-term="https">HTTPS</button>: a key exchange, then AES encryption, plus a signed certificate proving the site is real.</p></div>
+            <div class="card"><div class="icon">💬</div><h3>Messaging</h3><p>Apps with <button class="term" data-term="endToEnd">end-to-end encryption</button> keep even their own company from reading your chats.</p></div>
+            <div class="card"><div class="icon">🔑</div><h3>Passwords</h3><p>Good sites store a <button class="term" data-term="hash">hash</button> of your password with a <button class="term" data-term="salt">salt</button>, never the password itself.</p></div>
+            <div class="card"><div class="icon">🪙</div><h3>Crypto wallets</h3><p>A wallet is really a private key. Your address comes from your public key, and every payment is a digital signature.</p></div>
+          </div>
+          <h2>The limits</h2>
+          <div class="cards">
+            <div class="card limit"><div class="icon">🎣</div><h3>People are the weak spot</h3><p>Phishing, reused passwords, and leaked private keys break more systems than math does.</p></div>
+            <div class="card limit"><div class="icon">⚛️</div><h3>Quantum computers</h3><p>A large <button class="term" data-term="quantum">quantum computer</button> could break today's public-key methods. In 2024, the US standards agency NIST published new quantum-resistant replacements.</p></div>
+            <div class="card limit"><div class="icon">🗝️</div><h3>Lost keys stay lost</h3><p>Strong encryption has no back door. Lose your private key and nobody, not even you, can get in.</p></div>
+          </div>
+        </section>
+
+        <section class="lesson" id="crypto-glossary" data-title="Glossary" hidden>
+          <p class="eyebrow">Cryptography · Reference</p>
+          <h1>Every term in <em>one place</em></h1>
+          <p class="lead">All the cryptography vocabulary from these lessons. Search for any word.</p>
+          <div data-widget="glossary" data-section="cryptography"></div>
+        </section>
+
+        <section class="lesson" id="crypto-quiz" data-title="Quiz" hidden>
+          <p class="eyebrow">Cryptography · Check yourself</p>
+          <h1>How much do you <em>remember?</em></h1>
+          <p class="lead">Six quick questions at a time, new ones each round. Each answer explains why.</p>
+          <div data-widget="crypto-quiz"></div>
+        </section>
+
+        <section class="lesson" id="cipher-breaker" data-title="Cipher Breaker" data-arcade hidden>
+          <p class="eyebrow">Arcade · Code-breaking</p>
+          <h1>Cipher <em>Breaker</em></h1>
+          <p class="lead">Crack intercepted messages before time runs out. How far can you get?</p>
+          <div data-widget="cipher-breaker"></div>
+        </section>
+
+        <section class="lesson" id="friend-challenge" data-title="Friend Challenge" data-arcade hidden>
+          <p class="eyebrow">Arcade · Challenge a friend</p>
+          <h1>Friend <em>Challenge</em></h1>
+          <p class="lead">Encrypt a secret message and send the link to a friend. They have to crack it to read it. The key is never in the link.</p>
+          <div data-widget="friend-challenge"></div>
+        </section>
+      </div>
+
+      <!-- ============================================================ The Internet -->
+      <div class="topic" data-id="internet" data-title="Internet" data-icon="🌐" data-summary="How a message finds its way across the world in milliseconds." hidden>
+        <section class="lesson" id="net-intro" data-title="A network of networks" hidden>
+          <p class="eyebrow">Internet · Lesson 1</p>
+          <h1>A network of <em>networks</em></h1>
+          <p class="lead">The <button class="term" data-term="internet">Internet</button> connects over five billion people. It isn't one giant computer or one company's system. It's millions of smaller networks agreeing to pass each other's data along.</p>
+          <p>Your phone connects to your home Wi-Fi, your home connects to your internet provider, and providers connect to each other through huge links, including <button class="term" data-term="fiber">fiber-optic cables</button> on the ocean floor. At every junction sits a <button class="term" data-term="router">router</button>, which forwards data one step closer to where it's going.</p>
+          <div class="cards">
+            <div class="card"><div class="icon">💻</div><h3>Devices</h3><p>Phones, laptops, game consoles, and the <button class="term" data-term="server">servers</button> that host websites.</p></div>
+            <div class="card"><div class="icon">🔀</div><h3>Routers</h3><p>Traffic directors that pass data from network to network.</p></div>
+            <div class="card"><div class="icon">📜</div><h3>Protocols</h3><p>Shared rules, called <button class="term" data-term="protocol">protocols</button>, so any two devices can understand each other.</p></div>
+          </div>
+          <div class="activity">
+            <h2 class="activity-title">Try it: wire up a town</h2>
+            <p>Add computers and compare a cable between every pair with plugging everyone into a router.</p>
+            <div data-widget="wire-up"></div>
+          </div>
+          <p>Routers are why the Internet can grow forever: a new device needs one connection, not billions. The rest of these lessons follow your data on its trip: finding the address, splitting into packets, choosing a route, and talking to the website.</p>
+          <aside class="connects" aria-label="Related lessons in other topics">
+            <p class="connects-label">🔗 Connects to</p>
+            <a class="connection" href="#network"><strong>Blockchain · The network</strong><span>Like the Internet, a blockchain is shared by many computers and owned by none.</span></a>
+          </aside>
+        </section>
+
+        <section class="lesson" id="net-dns" data-title="Addresses and DNS" hidden>
+          <p class="eyebrow">Internet · Lesson 2</p>
+          <h1>Every device has an <em>address</em></h1>
+          <p class="lead">Every device on the Internet has an <button class="term" data-term="ipAddress">IP address</button>, a number like 203.0.113.42. Data is addressed with it, like a letter with a street address.</p>
+          <p>People are bad at remembering numbers, so websites also have a <button class="term" data-term="domainName">domain name</button> like cs124.org. Before your browser can connect, it has to turn the name into a number. That's the job of <button class="term" data-term="dns">DNS</button>, the Internet's phone book.</p>
+          <p>No single computer knows every address. Instead, a lookup asks a chain of servers, each knowing a little more: the root servers know who handles .org, the .org servers know who handles cs124.org, and that server knows the address.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: look up a website</h2>
+            <p>Watch the lookup ask each server in turn. Then look up the same name again.</p>
+            <div data-widget="dns-lookup"></div>
+          </div>
+          <p>The second lookup was instant because of the <button class="term" data-term="cache">cache</button>: your computer remembers answers for a while. Caching shows up all over the Internet, because the fastest request is the one you never have to make.</p>
+        </section>
+
+        <section class="lesson" id="net-packets" data-title="Packets" hidden>
+          <p class="eyebrow">Internet · Lesson 3</p>
+          <h1>Messages travel in <em>pieces</em></h1>
+          <p class="lead">Your data doesn't travel in one piece. It's chopped into small <button class="term" data-term="packet">packets</button>, each labeled with where it's going and its number in the message.</p>
+          <p>Small packets let millions of people share the same cables fairly: nobody's giant video download blocks everyone else. Each packet finds its own way, so they can arrive in any order, or not at all.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: send a message as packets</h2>
+            <p>Send your message and watch each numbered packet travel. Then tick "Lose a packet" and send again.</p>
+            <div data-widget="packet-journey"></div>
+          </div>
+          <p>Putting packets back in order and asking again for missing ones is the job of <button class="term" data-term="tcp">TCP</button>. Together with IP, which handles addresses, it's the foundation everything else on the Internet is built on.</p>
+        </section>
+
+        <section class="lesson" id="net-routing" data-title="Routing" hidden>
+          <p class="eyebrow">Internet · Lesson 4</p>
+          <h1>Finding the <em>fastest way</em></h1>
+          <p class="lead">At every router, a packet faces a choice: which cable next? Picking the path is called <button class="term" data-term="routing">routing</button>.</p>
+          <p>Routers constantly tell their neighbors which places they can reach and how quickly. From that, each one works out the fastest path, measured in <button class="term" data-term="latency">latency</button>: the delay, in milliseconds, before data arrives. The fewest hops isn't always the fastest.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: cut the cables</h2>
+            <p>The glowing path is the fastest route. Cut cables on it and watch the network route around the damage. How many cuts until the server is unreachable?</p>
+            <div data-widget="routing"></div>
+          </div>
+          <p>The Internet's early designers wanted a network that kept working even if parts of it were destroyed. Because there's no single path or central control, a cut cable usually means a slightly slower route, not an outage.</p>
+        </section>
+
+        <section class="lesson" id="net-web" data-title="The web" hidden>
+          <p class="eyebrow">Internet · Lesson 5</p>
+          <h1>How a web page <em>arrives</em></h1>
+          <p class="lead">The web is just one thing that runs on the Internet. Your browser, the <button class="term" data-term="client">client</button>, asks a web server for a page using <button class="term" data-term="http">HTTP</button>, and the server answers.</p>
+          <p>Every request names a method (GET to read, POST to send something) and a path, like /menu. Every response starts with a <button class="term" data-term="statusCode">status code</button> saying how it went. You've probably met 404 Not Found.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: talk to a pizza shop's server</h2>
+            <p>Send requests to Pixel Pizza's server and read its replies. Find a 200, a 301, a 404, and a 500.</p>
+            <div data-widget="http-lab"></div>
+          </div>
+          <p>Real sites use <button class="term" data-term="https">HTTPS</button>: exactly the same requests and responses, but encrypted, using the cryptography from the Cryptography topic.</p>
+          <aside class="connects" aria-label="Related lessons in other topics">
+            <p class="connects-label">🔗 Connects to</p>
+            <a class="connection" href="#crypto-public-key"><strong>Cryptography · Public-key cryptography</strong><span>The math behind the padlock in your browser.</span></a>
+          </aside>
+        </section>
+
+        <section class="lesson" id="net-everyday" data-title="The Internet in your life" hidden>
+          <p class="eyebrow">Internet · Lesson 6</p>
+          <h1>Fast, but never <em>instant</em></h1>
+          <p class="lead">Two numbers describe a connection. <button class="term" data-term="bandwidth">Bandwidth</button> is how much data fits through per second. Latency is how long each piece takes to arrive. More bandwidth can't beat the speed of light.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: ping around the world</h2>
+            <p>A <button class="term" data-term="ping">ping</button> is a tiny message that goes to a server and back. Pick a city and see the fastest physics allows.</p>
+            <div data-widget="light-speed"></div>
+          </div>
+          <div class="cards">
+            <div class="card"><div class="icon">🎬</div><h3>Streaming</h3><p>A <button class="term" data-term="cdn">CDN</button> keeps copies of popular videos close to you, so they don't cross an ocean every time.</p></div>
+            <div class="card"><div class="icon">🎮</div><h3>Gaming</h3><p>Online games pick a nearby server, because every millisecond of latency is a delay you can feel.</p></div>
+            <div class="card"><div class="icon">🌊</div><h3>Undersea cables</h3><p>Over 500 cables on the ocean floor carry nearly all traffic between continents. Satellites carry only a small share.</p></div>
+            <div class="card"><div class="icon">☁️</div><h3>The cloud</h3><p>"The cloud" is just other people's servers in big data centers, reached over the Internet.</p></div>
+          </div>
+          <h2>The limits</h2>
+          <div class="cards">
+            <div class="card limit"><div class="icon">🔌</div><h3>Not everyone is online</h3><p>About a third of the world's people still don't use the Internet, often because of cost or no nearby infrastructure.</p></div>
+            <div class="card limit"><div class="icon">👀</div><h3>Privacy</h3><p>Every request reveals something, like your IP address. Ads and trackers follow you from site to site.</p></div>
+            <div class="card limit"><div class="icon">💥</div><h3>Shared weak points</h3><p>Routing around damage works for cables, but one big provider's mistake can still take down thousands of sites at once.</p></div>
+          </div>
+        </section>
+
+        <section class="lesson" id="build-network" data-title="Build a network" hidden>
+          <p class="eyebrow">Internet · Lesson 7</p>
+          <h1>Build a network that <em>won't break</em></h1>
+          <p class="lead">Time to be the network engineer. You have a laptop, a server, and five <button class="term" data-term="router">routers</button>, but no cables. Wire them up so a <button class="term" data-term="packet">packet</button> can get through, even when a cable gets cut.</p>
+
+          <div class="activity">
+            <h2 class="activity-title">Build it: your own network</h2>
+            <p>Lay cables, send packets, then start cutting. Work through the goals.</p>
+            <div data-widget="network-builder"></div>
+          </div>
+
+          <p>A single path is cheap, but one cut cable takes the server offline. A second path costs more cable and pays for itself the first time something breaks. Real networks are built the same way, with spare routes everywhere, which is why a cut cable usually just adds a few milliseconds of <button class="term" data-term="latency">latency</button>.</p>
+          <aside class="connects" aria-label="Related lessons in other topics">
+            <p class="connects-label">🔗 Connects to</p>
+            <a class="connection" href="#network"><strong>Blockchain · The network</strong><span>Blockchain nodes stay in touch over networks like this, so one cut cable doesn't split them up.</span></a>
+          </aside>
+        </section>
+
+        <section class="lesson" id="net-glossary" data-title="Glossary" hidden>
+          <p class="eyebrow">Internet · Reference</p>
+          <h1>Every term in <em>one place</em></h1>
+          <p class="lead">All the Internet vocabulary from these lessons. Search for any word.</p>
+          <div data-widget="glossary" data-section="internet"></div>
+        </section>
+
+        <section class="lesson" id="net-quiz" data-title="Quiz" hidden>
+          <p class="eyebrow">Internet · Check yourself</p>
+          <h1>How much do you <em>remember?</em></h1>
+          <p class="lead">Six quick questions at a time, new ones each round. Each answer explains why.</p>
+          <div data-widget="internet-quiz"></div>
+        </section>
+
+        <section class="lesson" id="packet-dispatcher" data-title="Packet Dispatcher" data-arcade hidden>
+          <p class="eyebrow">Arcade · Routing</p>
+          <h1>Packet <em>Dispatcher</em></h1>
+          <p class="lead">You're the router. Route every packet down the fastest path before the waiting line overflows, while cables jam and break around you.</p>
+          <div data-widget="packet-dispatcher"></div>
+        </section>
+      </div>
+
+      <!-- ============================================================ AI -->
+      <div class="topic" data-id="ai" data-title="AI" data-icon="🤖" data-summary="How computers learn from examples, and where they go wrong." hidden>
+        <section class="lesson" id="ai-intro" data-title="Machines that learn" hidden>
+          <p class="eyebrow">AI · Lesson 1</p>
+          <h1>Teaching by <em>example</em></h1>
+          <p class="lead"><button class="term" data-term="ai">Artificial intelligence</button> is software that does things we'd normally call smart, like recognizing a cat in a photo. Most of today's AI is <button class="term" data-term="machineLearning">machine learning</button>: instead of writing rules, we show the computer examples.</p>
+          <p>Try writing rules for "cat": pointy ears? Some dogs have them. Small? So are puppies. Rules break quickly. Machine learning flips it around. You give it <button class="term" data-term="trainingData">training data</button>, examples each marked with the right answer, its <button class="term" data-term="label">label</button>, and it finds the pattern itself. The result is a <button class="term" data-term="model">model</button> that can make a <button class="term" data-term="prediction">prediction</button> for things it has never seen.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: teach a cat-or-dog detector</h2>
+            <p>Each pet is placed by two <button class="term" data-term="feature">features</button>: weight and ear pointiness. Ask the model about new pets, then add your own examples and watch its answers change.</p>
+            <div data-widget="pet-classifier"></div>
+          </div>
+          <p>This model is a <button class="term" data-term="classifier">classifier</button> called <button class="term" data-term="nearestNeighbors">nearest neighbors</button>: a new pet gets whatever label most of its closest examples have. With only one neighbor voting, a single odd example can fool it. With more, the answers are steadier.</p>
+          <aside class="connects" aria-label="Related lessons in other topics">
+            <p class="connects-label">🔗 Connects to</p>
+            <a class="connection" href="#crypto-breaking"><strong>Cryptography · Breaking codes</strong><span>Code-breakers were finding patterns in data over a thousand years before machine learning.</span></a>
+          </aside>
+        </section>
+
+        <section class="lesson" id="ai-training" data-title="How a model learns" hidden>
+          <p class="eyebrow">AI · Lesson 2</p>
+          <h1>Learning is <em>shrinking mistakes</em></h1>
+          <p class="lead">Most models are a big set of numbers. Training means finding the numbers that make the fewest mistakes on the training data.</p>
+          <p>First, measure how wrong the model is with one number, the <button class="term" data-term="loss">loss</button>. Then nudge every number a tiny bit in whichever direction lowers the loss, and repeat thousands of times. That's <button class="term" data-term="gradientDescent">gradient descent</button>: like walking downhill in thick fog, one careful step at a time.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: train a line</h2>
+            <p>This model has just two numbers: the slope and height of a line that predicts test scores from study hours. Train it, then try each <button class="term" data-term="learningRate">learning rate</button>.</p>
+            <div data-widget="line-fit"></div>
+          </div>
+          <p>The same loop, measure the error and then nudge the numbers downhill, trains the giant models behind chatbots. They just have billions of numbers instead of two.</p>
+        </section>
+
+        <section class="lesson" id="ai-neurons" data-title="Neural networks" hidden>
+          <p class="eyebrow">AI · Lesson 3</p>
+          <h1>A tiny <em>artificial brain</em></h1>
+          <p class="lead">A <button class="term" data-term="neuralNetwork">neural network</button> is built from simple pieces called <button class="term" data-term="neuron">neurons</button>, loosely inspired by brain cells.</p>
+          <p>A neuron takes some inputs, multiplies each by a <button class="term" data-term="weight">weight</button> saying how much it matters, adds a <button class="term" data-term="neuronBias">bias</button>, and squashes the total into a number between 0 and 1. Big positive weights push toward yes; negative weights push toward no.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: should you go to the beach?</h2>
+            <p>Flip the inputs and drag the weights. Can you make a neuron that still goes to the beach even with homework due?</p>
+            <div data-widget="neuron"></div>
+          </div>
+          <p>One neuron can only weigh things up. Stack thousands in layers, each feeding the next, and the network can recognize faces or understand speech. Networks with many layers are called <button class="term" data-term="deepLearning">deep learning</button>. Nobody sets their weights by hand: gradient descent does it during training.</p>
+        </section>
+
+        <section class="lesson" id="ai-data" data-title="Data and bias" hidden>
+          <p class="eyebrow">AI · Lesson 4</p>
+          <h1>A model is only as good as its <em>data</em></h1>
+          <p class="lead">A model can't know anything its training data didn't show it. If the examples are wrong or lopsided, the model will be too.</p>
+          <p>When a group is missing or rare in the training data, the model often works worse for that group. That's <button class="term" data-term="aiBias">bias</button>, and it has caused real harm, such as face recognition that failed far more often on darker-skinned faces. A model that memorizes its examples, mistakes and all, is <button class="term" data-term="overfitting">overfitting</button>.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: break the training data</h2>
+            <p>Remove cats from the training data, or add wrong labels, and watch the scores. Keep an eye on the overall score versus the cat score.</p>
+            <div data-widget="data-quality"></div>
+          </div>
+          <p>The lesson for anyone building AI: test how well it works for each group, not just on average, and look hard at where the training data came from.</p>
+        </section>
+
+        <section class="lesson" id="ai-language" data-title="How chatbots write" hidden>
+          <p class="eyebrow">AI · Lesson 5</p>
+          <h1>One word <em>at a time</em></h1>
+          <p class="lead">Chatbots like ChatGPT and Claude are built on a <button class="term" data-term="languageModel">language model</button>, a model trained to do one thing: predict the next word.</p>
+          <p>Given some text, the model gives every possible next <button class="term" data-term="token">token</button> a chance. One is picked, added to the text, and the process repeats. A setting called <button class="term" data-term="temperature">temperature</button> controls how adventurous the pick is.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: write with a tiny language model</h2>
+            <p>This model read only 24 short sentences and learned which word tends to follow which. Choose words yourself or let it write. Then raise the temperature.</p>
+            <div data-widget="next-word"></div>
+          </div>
+          <p>A real chatbot does the same thing at an enormous scale: it reads thousands of words back instead of one, and its neural network was trained on a huge amount of text. It predicts what sounds right, which is usually, but not always, what is true.</p>
+          <aside class="connects" aria-label="Related lessons in other topics">
+            <p class="connects-label">🔗 Connects to</p>
+            <a class="connection" href="#net-web"><strong>Internet · The web</strong><span>Chatbots learned to write from huge amounts of text gathered from web pages.</span></a>
+          </aside>
+        </section>
+
+        <section class="lesson" id="ai-teach" data-title="Teach it yourself" hidden>
+          <p class="eyebrow">AI · Lesson 6</p>
+          <h1>Train your own <em>model</em></h1>
+          <p class="lead">Time to build a real image classifier from scratch. You make the <button class="term" data-term="trainingData">training data</button>, and the model learns from nothing else.</p>
+          <p>Each picture is shrunk to a small grid of numbers, one per square: how dark it is. A new picture gets the label of the training pictures whose numbers are closest, the same <button class="term" data-term="nearestNeighbors">nearest neighbors</button> idea from lesson 1, just with hundreds of <button class="term" data-term="feature">features</button> instead of two.</p>
+          <div class="activity">
+            <h2 class="activity-title">Try it: teach it your doodles</h2>
+            <p>Draw a few examples of each shape and add them, then draw a new one and see what the model thinks. What happens if you only teach it one example of each?</p>
+            <div data-widget="doodle-trainer"></div>
+          </div>
+          <div class="activity">
+            <h2 class="activity-title">Try it: teach your camera</h2>
+            <p>Hold a button while showing your camera something, like a thumbs up, then something else, like an open hand. Then watch it guess live. The video never leaves your device.</p>
+            <div data-widget="camera-trainer"></div>
+          </div>
+          <p>Real image models work the same way at a much bigger scale: millions of labeled pictures, and a deep neural network instead of nearest neighbors. And they have the same weakness you can see here: they only know what their training data showed them.</p>
+        </section>
+
+        <section class="lesson" id="ai-everyday" data-title="AI in your life" hidden>
+          <p class="eyebrow">AI · Lesson 7</p>
+          <h1>AI is <em>already everywhere</em></h1>
+          <p class="lead">You use machine learning many times a day, usually without noticing.</p>
+          <div class="cards">
+            <div class="card"><div class="icon">📱</div><h3>Recommendations</h3><p>Your video and music feeds are predictions of what you'll watch next, trained on what millions of people clicked.</p></div>
+            <div class="card"><div class="icon">📷</div><h3>Your camera</h3><p>Face unlock, photo search, and portrait blur all use classifiers trained on huge sets of labeled images.</p></div>
+            <div class="card"><div class="icon">📧</div><h3>Spam filters</h3><p>Your inbox learns from emails people marked as spam, instead of a fixed list of rules.</p></div>
+            <div class="card"><div class="icon">💬</div><h3>Chatbots</h3><p>Assistants that write, explain, and code are large language models predicting text.</p></div>
+          </div>
+          <h2>The limits</h2>
+          <div class="cards">
+            <div class="card limit"><div class="icon">🎭</div><h3>Confidently wrong</h3><p>Language models can <button class="term" data-term="hallucination">hallucinate</button>: state false facts in a confident voice. Check anything important.</p></div>
+            <div class="card limit"><div class="icon">⚖️</div><h3>Bias</h3><p>Models repeat the patterns in their data, including unfair ones.</p></div>
+            <div class="card limit"><div class="icon">🔒</div><h3>Privacy</h3><p>Training data often comes from people's posts, photos, and clicks, sometimes without their knowledge.</p></div>
+            <div class="card limit"><div class="icon">⚡</div><h3>Energy</h3><p>Training and running the largest models takes huge data centers and lots of electricity.</p></div>
+          </div>
+          <p>A good question for any AI tool: <strong>what was it trained on, and how would I know when it's wrong?</strong></p>
+        </section>
+
+        <section class="lesson" id="build-neuron" data-title="Build a neuron" hidden>
+          <p class="eyebrow">AI · Lesson 8</p>
+          <h1>Build a <em>neuron</em> by hand</h1>
+          <p class="lead">A <button class="term" data-term="neuron">neuron</button> is just a few numbers. Here you set them yourself. Its job: look at a tiny picture, three pixels wide, and say yes or no. You choose each pixel's <button class="term" data-term="weight">weight</button> and the <button class="term" data-term="neuronBias">bias</button>.</p>
+
+          <div class="activity">
+            <h2 class="activity-title">Build it: your own neuron</h2>
+            <p>Pick a pattern, then move the sliders until all 8 pictures are right. Stuck? Train one pass at a time and watch how it fixes its mistakes.</p>
+            <div data-widget="neuron-builder"></div>
+          </div>
+
+          <p>The Train button uses the perceptron rule from 1958: for each picture it gets wrong, it nudges the weights of the lit pixels, and the bias, one step toward the right answer. It's a simple cousin of <button class="term" data-term="gradientDescent">gradient descent</button>.</p>
+          <p>Patterns like "exactly one lit" are why AI moved past single neurons: in 1969, Marvin Minsky and Seymour Papert showed how much one perceptron can't learn. One neuron can only make one straight cut between yes and no. Stack neurons in layers, a <button class="term" data-term="neuralNetwork">neural network</button>, and the cuts combine into shapes that can fit almost any pattern.</p>
+        </section>
+
+        <section class="lesson" id="ai-glossary" data-title="Glossary" hidden>
+          <p class="eyebrow">AI · Reference</p>
+          <h1>Every term in <em>one place</em></h1>
+          <p class="lead">All the AI vocabulary from these lessons. Search for any word.</p>
+          <div data-widget="glossary" data-section="ai"></div>
+        </section>
+
+        <section class="lesson" id="ai-quiz" data-title="Quiz" hidden>
+          <p class="eyebrow">AI · Check yourself</p>
+          <h1>How much do you <em>remember?</em></h1>
+          <p class="lead">Six quick questions at a time, new ones each round. Each answer explains why.</p>
+          <div data-widget="ai-quiz"></div>
+        </section>
+
+        <section class="lesson" id="pattern-hunter" data-title="Pattern Hunter" data-arcade hidden>
+          <p class="eyebrow">Arcade · You are the model</p>
+          <h1>Pattern <em>Hunter</em></h1>
+          <p class="lead">Learn each hidden rule from a handful of labeled examples, then label new shapes before time runs out.</p>
+          <div data-widget="pattern-hunter"></div>
+        </section>
+      </div>
+
+      <nav class="lesson-nav" aria-label="Lesson navigation">
+        <button class="btn ghost" id="back-button">← Back</button>
+        <button class="btn primary" id="next-button">Next →</button>
+      </nav>
+
+      <footer class="site-footer">
+        <p>Chain Lab · made by Jay for CS 124 at the University of Illinois</p>
+        <nav aria-label="Help and feedback">
+          <button class="link-button" data-help-feedback>💬 Send feedback</button>
+          <button class="link-button" data-help-problem>🐞 Report a problem</button>
+          <button class="link-button" data-help-faq>❓ Help</button>
+          <a class="link-button" data-contact>📧 Contact</a>
+        </nav>
+      </footer>
+    </main>
+  </div>
+
+  <div class="read-aloud" id="read-aloud" role="region" aria-label="Read aloud" hidden></div>
+  <div id="badge-toasts" aria-live="polite"></div>
+
+  <div id="term-popover" role="dialog" aria-live="polite" hidden>
+    <p class="popover-title"></p>
+    <p class="popover-body"></p>
+    <button class="popover-link" data-map-link>🗺️ See its connections</button>
+  </div>
+</body>
+</html>
